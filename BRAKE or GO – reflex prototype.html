@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BRAKE or GO – reflex prototype</title>
+<meta name="claude:search" content="A short driving reflex test with four rounds. A red, yellow or green traffic-sign shape (stop octagon, yield triangle, warning triangle, circle, diamond, rectangle and more) appears with the word GO or BRAKE inside it. Press the big BRAKE button only when the word says BRAKE. At the end two tabs show Early calls and Mistakes. Dark screen, large text.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#12171f; --panel:#1c2430; --text:#f2f4f8; --muted:#9aa5b5; --btn:#e6e9ef; --btn-text:#12171f; --tab:#2c3746;
+  --ok:#34c759; --bad:#ff453a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12171f;--panel:#1c2430;--text:#f2f4f8;--muted:#9aa5b5;--btn:#e6e9ef;--btn-text:#12171f;--tab:#2c3746;}}
+:root[data-theme="dark"]{--bg:#12171f;--panel:#1c2430;--text:#f2f4f8;--muted:#9aa5b5;--btn:#e6e9ef;--btn-text:#12171f;--tab:#2c3746;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;max-width:560px;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#top{padding:14px 18px 0;color:var(--muted);font-size:14px;height:34px}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;min-height:0}
+#shape{width:min(78vw,300px);height:min(78vw,300px);display:flex;align-items:center;justify-content:center}
+#shape svg{width:100%;height:100%;overflow:visible}
+#msg{margin-top:10px;height:1.4em;font-size:18px;font-weight:600}
+#panel{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:420px;text-align:left}
+#panel h1{margin:0 0 10px;font-size:24px}
+#panel p{margin:8px 0;color:var(--muted);line-height:1.45}
+#panel b{color:var(--text)}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{flex:1;padding:11px 6px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:var(--tab);color:var(--muted);cursor:pointer}
+.tab.on{background:var(--btn);color:var(--btn-text)}
+.big{font-size:64px;font-weight:800;text-align:center;margin:14px 0 4px}
+.small{text-align:center;color:var(--muted);margin:0 0 8px}
+.primary{width:100%;margin-top:12px;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:var(--btn);color:var(--btn-text);cursor:pointer}
+#brake{margin:0 18px 18px;padding:30px 0;font-size:34px;font-weight:800;letter-spacing:.08em;border:0;border-radius:18px;background:var(--btn);color:var(--btn-text);cursor:pointer}
+#brake:active{transform:scale(.98)}
+#brake:disabled{opacity:.35}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="top"><span id="count"></span></div>
+<div id="stage">
+  <div id="panel"></div>
+  <div id="shape"></div>
+  <div id="msg"></div>
+</div>
+<button id="brake" disabled>BRAKE</button>
+
+<script>
+(function(){
+  // Three colours only.
+  var PALETTE={red:"#e5322d",yellow:"#ffd60a",green:"#2ecc71"};
+  var NAMES=Object.keys(PALETTE);
+  // Shape colour and word colour are always different.
+  var PAIRS=[];
+  NAMES.forEach(function(s){NAMES.forEach(function(w){if(s!==w)PAIRS.push([s,w])})});
+
+  function poly(n,r,rot){var p=[];for(var i=0;i<n;i++){var a=(rot+i*360/n)*Math.PI/180;p.push((100+r*Math.cos(a)).toFixed(1)+","+(100+r*Math.sin(a)).toFixed(1))}return p.join(" ")}
+
+  // Shapes used by real traffic signs. fs = word font size, ty = text centre y.
+  var SHAPES=[
+    {n:"stop (octagon)",       el:'<polygon points="'+poly(8,94,-67.5)+'"/>',                     fs:40,ty:100},
+    {n:"yield (down triangle)",el:'<polygon points="12,22 188,22 100,178"/>',                     fs:28,ty:62},
+    {n:"warning (triangle)",   el:'<polygon points="100,10 188,178 12,178"/>',                    fs:26,ty:136},
+    {n:"regulatory (circle)",  el:'<circle cx="100" cy="100" r="92"/>',                           fs:40,ty:100},
+    {n:"warning (diamond)",    el:'<polygon points="100,6 194,100 100,194 6,100"/>',              fs:32,ty:100},
+    {n:"speed limit (rectangle)",el:'<rect x="40" y="10" width="120" height="180" rx="8"/>',      fs:23,ty:100},
+    {n:"guide (wide rectangle)",el:'<rect x="6" y="40" width="188" height="120" rx="8"/>',        fs:40,ty:100},
+    {n:"information (square)", el:'<rect x="12" y="12" width="176" height="176" rx="10"/>',       fs:42,ty:100},
+    {n:"school (pentagon)",    el:'<polygon points="'+poly(5,94,-90)+'"/>',                       fs:36,ty:106}
+  ];
+
+  var TOTAL=4;
+  var BRAKE_TIMEOUT=1500;   // ms to react before it counts as missed
+  var GO_SHOWN=1200;        // ms a GO stays on screen
+  var $=function(id){return document.getElementById(id)};
+  var panel=$("panel"),shapeEl=$("shape"),msgEl=$("msg"),btn=$("brake");
+  var S;
+
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  // Number of BRAKE rounds is random each game (1 or 3, never an even 2/2 split), then shuffled with GO.
+  function makeOrder(){
+    var options=[1,3];
+    var k=options[Math.floor(Math.random()*options.length)];
+    var o=[];for(var i=0;i<TOTAL;i++)o.push(i<k?"BRAKE":"GO");
+    return shuffle(o);
+  }
+
+  function reset(){
+    S={order:makeOrder(),shapes:shuffle(SHAPES.slice()),i:-1,phase:"idle",cur:null,t0:0,rts:[],falseBrakes:0,missed:0,early:0,lastS:null,lastW:null,timers:[]};
+    shapeEl.innerHTML="";msgEl.textContent="";
+    $("count").textContent="";
+  }
+  function clearTimers(){S.timers.forEach(clearTimeout);S.timers=[]}
+  function later(fn,ms){S.timers.push(setTimeout(fn,ms))}
+
+  function showIntro(){
+    reset();btn.disabled=true;panel.classList.remove("hidden");
+    panel.innerHTML='<h1>BRAKE or GO</h1>'+
+      '<p>A traffic-sign shape will appear with a word inside. If it says <b>BRAKE</b>, hit the BRAKE button as fast as you can.</p>'+
+      '<p>If it says <b>GO</b>, do nothing. Pressing BRAKE on GO is a mistake.</p>'+
+      '<p>The colours and the shape change every time and mean nothing. Only read the word.</p>'+
+      '<p>'+TOTAL+' rounds. You won\u2019t know how many are BRAKE. Don\u2019t press early.</p>'+
+      '<button class="primary" id="start">Start</button>';
+    $("start").onclick=startGame;
+  }
+
+  function startGame(){
+    reset();panel.classList.add("hidden");btn.disabled=false;
+    nextTrial();
+  }
+
+  function nextTrial(){
+    S.i++;
+    if(S.i>=TOTAL){return finish()}
+    S.phase="wait";S.cur=null;
+    shapeEl.innerHTML="";msgEl.textContent="";
+    $("count").textContent="Round "+(S.i+1)+" / "+TOTAL;
+    later(showStimulus,900+Math.random()*1400);
+  }
+
+  function pickColors(){
+    var ok=PAIRS.filter(function(p){return p[0]!==S.lastS&&p[1]!==S.lastW});
+    if(!ok.length)ok=PAIRS;
+    var p=ok[Math.floor(Math.random()*ok.length)];
+    S.lastS=p[0];S.lastW=p[1];
+    return p;
+  }
+
+  function showStimulus(){
+    var type=S.order[S.i];
+    var sh=S.shapes[S.i];
+    var pc=pickColors();
+    var fill=PALETTE[pc[0]],word=PALETTE[pc[1]];
+    shapeEl.innerHTML='<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'+
+      '<g fill="'+fill+'" stroke="'+fill+'" stroke-width="3" stroke-linejoin="round">'+sh.el+'</g>'+
+      '<text x="100" y="'+sh.ty+'" text-anchor="middle" dominant-baseline="central" fill="'+word+'" '+
+      'stroke="#12171f" stroke-width="4" stroke-linejoin="round" paint-order="stroke" '+
+      'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="'+sh.fs+'" letter-spacing="1">'+type+'</text></svg>';
+    S.cur={type:type};
+    msgEl.textContent="";
+    S.phase="show";S.t0=performance.now();
+    if(type==="BRAKE"){
+      later(function(){ if(S.phase!=="show")return; S.missed++; endTrial("Too slow \u2013 missed",false)},BRAKE_TIMEOUT);
+    }else{
+      later(function(){ if(S.phase!=="show")return; endTrial("",true)},GO_SHOWN);
+    }
+  }
+
+  function endTrial(text,good){
+    clearTimers();S.phase="between";
+    shapeEl.innerHTML="";
+    msgEl.textContent=text;msgEl.style.color=good?"var(--ok)":"var(--bad)";
+    later(nextTrial,text?900:500);
+  }
+
+  function press(){
+    if(S.phase==="wait"){
+      S.early++;
+      msgEl.textContent="Too early!";msgEl.style.color="var(--bad)";
+      return;
+    }
+    if(S.phase!=="show")return;
+    var rt=Math.round(performance.now()-S.t0);
+    if(S.cur.type==="BRAKE"){
+      S.rts.push(rt);endTrial(rt+" ms",true);
+    }else{
+      S.falseBrakes++;endTrial("Mistake \u2013 that was GO",false);
+    }
+  }
+
+  function finish(){
+    S.phase="done";btn.disabled=true;
+    $("count").textContent="Done";
+    shapeEl.innerHTML="";msgEl.textContent="";
+    panel.classList.remove("hidden");
+    panel.innerHTML='<h1>Results</h1>'+
+      '<div class="tabs" role="tablist">'+
+        '<button class="tab on" role="tab" aria-selected="true" id="tab-early">Early calls</button>'+
+        '<button class="tab" role="tab" aria-selected="false" id="tab-mistakes">Mistakes</button>'+
+      '</div>'+
+      '<div id="tabbody" role="tabpanel"></div>'+
+      '<button class="primary" id="again">Play again</button>';
+    var body=$("tabbody"),t1=$("tab-early"),t2=$("tab-mistakes");
+    function show(which){
+      var early=which==="early";
+      t1.className="tab"+(early?" on":"");t2.className="tab"+(early?"":" on");
+      t1.setAttribute("aria-selected",early);t2.setAttribute("aria-selected",!early);
+      body.innerHTML='<div class="big">'+(early?S.early:S.falseBrakes)+'</div>'+
+        '<p class="small">'+(early?"times you pressed BRAKE too early":"times you pressed BRAKE when GO was on screen")+'</p>';
+    }
+    t1.onclick=function(){show("early")};
+    t2.onclick=function(){show("mistakes")};
+    show("early");
+    $("again").onclick=startGame;
+  }
+
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();press()});
+  document.addEventListener("keydown",function(e){
+    if(e.code==="Space"&&!e.repeat&&!btn.disabled){e.preventDefault();press()}
+  });
+
+  showIntro();
+})();
+</script>
+</body>
+</html>

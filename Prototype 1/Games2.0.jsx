@@ -200,7 +200,7 @@ function MemoryGame({ onDone }) {
 }
 
 /* ---------------- 3. СЛЕДЕЊЕ ---------------- */
-const HIT_RADIUS = 70; // px: колку блиску до центарот на точката се брои
+const HIT_RADIUS = 60; // px: колку блиску до центарот на точката се брои
 const COUNTDOWN_MS = 3000; // 3, 2, 1 тече само додека прстот е на точката
 
 // Позиција на точката во момент t (секунди)
@@ -764,7 +764,7 @@ const css = `
 
 .dg-track { flex:1; display:flex; flex-direction:column; }
 .dg-arena { flex:1; position:relative; margin:0 16px; border-radius:14px; background:#243040; touch-action:none; user-select:none; overflow:hidden; min-height:320px; }
-.dg-dot { position:absolute; left:0; top:0; width:56px; height:56px; border-radius:50%; background:var(--line); border:4px solid #fff3c4; will-change:transform; }
+.dg-dot { position:absolute; left:0; top:0; width:85px; height:85px; border-radius:50%; background:var(--line); border:4px solid #fff3c4; will-change:transform; }
 .dg-dot.on { background:#5ee08a; border-color:#d6f8e0; }
 .dg-count { margin:0; height:84px; display:grid; place-items:center; font-size:4rem; font-weight:800; line-height:1; color:var(--line); }
 .dg-arena.count .dg-dot { box-shadow:0 0 0 12px rgba(242,194,48,.28); }

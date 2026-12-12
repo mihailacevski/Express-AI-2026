@@ -169,12 +169,21 @@ def recalculate_baseline(conn, driver_id: int) -> dict[str, Any]:
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health():
+    # Покажува само дали клучот е поставен, никогаш самиот клуч
+    import llm
+
     try:
         conn = get_connection()
         conn.execute("SELECT 1").fetchone()
         conn.close()
-        return {"status": "ok", "database": "sqlite"}
+        return {
+            "status": "ok",
+            "database": "sqlite",
+            "llm_key_set": bool(llm.LLM_API_KEY),
+            "llm_model": llm.LLM_MODEL,
+        }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"SQLite грешка: {exc}")
 

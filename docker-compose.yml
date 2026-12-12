@@ -5,7 +5,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    pull_policy: build
     cpus: 0.5
     mem_limit: 256m
     depends_on:
@@ -15,7 +14,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    pull_policy: build
     cpus: 1.0
     mem_limit: 768m
     environment:

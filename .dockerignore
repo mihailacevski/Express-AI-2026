@@ -1,0 +1,11 @@
+node_modules
+dist
+android
+backend
+.git
+.env
+*.local
+.stack-data
+.run
+.vscode
+.idea

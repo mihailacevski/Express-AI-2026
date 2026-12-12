@@ -1,0 +1,28 @@
+# RepoRun: секој сервис има cpus и mem_limit; без ports и env_file (правила на платформата).
+# Тимски лимит: 2 CPU, 2 GB RAM.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    cpus: 0.5
+    mem_limit: 256m
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    cpus: 1.0
+    mem_limit: 768m
+    environment:
+      LLM_BASE_URL: https://litellm.vezilka.ai/v1
+      LLM_MODEL: qwen4-5
+      LLM_TIMEOUT: "180"
+      LLM_THINKING: "false"
+      # Клучот се внесува во RepoRun (Environment values), никогаш во Git
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      SQLITE_DB_PATH: /data/drivecheck.db
+    volumes:
+      - ./.stack-data/api:/data

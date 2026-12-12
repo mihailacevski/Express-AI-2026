@@ -29,3 +29,6 @@ backend/.env
 backend/drivecheck.db
 __pycache__/
 .env
+
+# RepoRun persistent data
+.stack-data/

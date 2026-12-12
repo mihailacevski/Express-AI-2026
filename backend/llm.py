@@ -87,6 +87,40 @@ _GLASS_WORDS = [
 ]
 
 
+def _segment_hours(seg: str, fallback: float | None) -> float | None:
+    """Времето кажано во делот од пораката за тој пијалок („пред 2 саати“), инаку времето од пораката."""
+    m = re.search(r"пред\s+(\d+(?:[.,]\d+)?)\s*(мин|минута|минути|ч|час|часа|саат|саати|сат|сата|сати)\b", seg)
+    if not m:
+        return fallback
+    value = float(m.group(1).replace(",", "."))
+    return round(value / 60.0, 2) if m.group(2).startswith("мин") else round(value, 2)
+
+
+# „Запишав 3 Скопско од 0,33 л, 1 Џек Даниелс од 50 ml“ -> {"Скопско": 330, "Џек Даниелс": 50}
+_CONFIRMED_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s+([^\d,.;:–]+?)\s+од\s+(\d+(?:[.,]\d+)?)\s*(л|ml)\b")
+
+
+def _remembered_sizes(history: list[dict] | None, existing: list[dict] | None) -> dict[str, float]:
+    """
+    Големини што серверот веќе ги потврдил во своите одговори („Запишав … од 0,33 л“), за пијалоци
+    што уште не се во калкулаторот (чекаат време). Така кажаната големина не се бара повторно.
+    """
+    stored = {str(d.get("name")) for d in (existing or []) if isinstance(d, dict)}
+    sizes: dict[str, float] = {}
+    for h in history or []:
+        if h.get("role") != "bot":
+            continue
+        for _, name, num, unit in _CONFIRMED_RE.findall(str(h.get("text", ""))):
+            entry = catalog.lookup(name.strip())
+            if not entry or entry.name in stored:
+                continue
+            value = float(num.replace(",", "."))
+            ml = value * 1000 if unit == "л" else value
+            if not entry.sizes_ml or ml in entry.sizes_ml:
+                sizes[entry.name] = ml
+    return sizes
+
+
 def _heuristic_parse_drinks(
     message: str,
     current_drinks: list[dict],
@@ -97,6 +131,7 @@ def _heuristic_parse_drinks(
     msg_lower = msg.lower()
     drinks = [dict(d) for d in (current_drinks or [])]
     missing_fields: list[str] = []
+    remembered = _remembered_sizes(history, current_drinks)
 
     # Одговор само со големина („0,5 л · 500 ml“): поврзи го со пијалокот од претходната порака
     size_answer = ""
@@ -136,8 +171,14 @@ def _heuristic_parse_drinks(
 
     # Раздели по запирка или „и“
     source = msg_lower[: len(msg_lower) - len(size_answer)] if size_answer else msg_lower
-    segments = [s.strip() for s in re.split(r",|\bи\b", re.sub(r"(\d),(\d)", r"\1.\2", source)) if s.strip()]
+    source = re.sub(r"(\d),(\d)", r"\1.\2", source)
+    # „скопските пред 2 саати златниот даб пред 1 саат“: после секое време почнува нов пијалок
+    source = re.sub(
+        r"(пред\s+\d+(?:\.\d+)?\s*(?:минути|минута|мин|саати|саат|сати|сата|сат|часа|час|ч)\b)", r"\1,", source
+    )
+    segments = [s.strip() for s in re.split(r",|\bи\b", source) if s.strip()]
     added_any = False
+    timed_any = False
     new_drinks: list[dict] = []
     ask_size: tuple[str, list[dict]] | None = None  # (име, копчиња) за првиот пијалок без големина
 
@@ -175,6 +216,17 @@ def _heuristic_parse_drinks(
         if qty.is_integer():
             qty = int(qty)
 
+        # „скопските пред 2 саати“: време за пијалок што е веќе запишан и чека време, не нов пијалок
+        seg_hours = _segment_hours(seg, elapsed_found if time_in_msg else None)
+        waiting = [
+            d for d in drinks if d.get("name") == matched_preset["name"] and d.get("elapsed_hours") is None
+        ]
+        if waiting and seg_hours is not None and not qty_match:
+            for d in waiting:
+                d["elapsed_hours"] = seg_hours
+            timed_any = True
+            continue
+
         vol_ml = matched_preset["volume_ml"]
         is_estimated = True
 
@@ -182,7 +234,11 @@ def _heuristic_parse_drinks(
         dec_l_match = re.search(r"\b0[.,](33|5|25|75|1)\b", seg)
         ml_match = re.search(r"(\d{2,4})\s*(?:ml|мл)", seg)
         glass_in_seg = any(re.search(pat, seg) for pat, _ in _GLASS_WORDS)
-        if size_answer and not (dec_l_match or ml_match or glass_in_seg) and not matched_preset.get("fixed"):
+        memory = remembered.get(matched_preset["name"])
+        if memory and not (dec_l_match or ml_match or glass_in_seg) and not matched_preset.get("fixed"):
+            # Големината веќе е потврдена во претходен одговор (пијалокот чекаше време)
+            ml_match = re.match(r"(\d+)", f"{memory:g} ml")
+        elif size_answer and not (dec_l_match or ml_match or glass_in_seg) and not matched_preset.get("fixed"):
             # Одговорот на прашањето за големина важи за првиот пијалок без големина (за целата количина)
             ml_match = re.search(r"(\d{2,4})\s*(?:ml|мл)", size_answer)
             dec_l_match = None if ml_match else re.search(r"\b0[.,](33|5|25|75|1)\b", size_answer)
@@ -222,7 +278,7 @@ def _heuristic_parse_drinks(
             "abv_percent": matched_preset["abv_percent"],
             "is_estimated": is_estimated,
             "from_db": bool(matched_preset.get("from_db")),
-            "elapsed_hours": elapsed_found if time_in_msg else None,
+            "elapsed_hours": _segment_hours(seg, elapsed_found if time_in_msg else None),
         })
         if _drink_key(drinks[-1]) in {_drink_key(d) for d in drinks[:-1]}:
             drinks.pop()  # веќе запишан (повторно прочитан од претходната порака)
@@ -241,6 +297,18 @@ def _heuristic_parse_drinks(
             "missing_fields": ["volume_ml"],
             "assistant_reply": confirm + _volume_question(name, options),
             "options": options,
+        }
+
+    if timed_any and not added_any:
+        still = [d["name"] for d in drinks if d.get("elapsed_hours") is None]
+        reply = "Го запишав времето и ги ажурирав проценетите промили."
+        if still:
+            reply += f" Пред колку време го испи {' и '.join(dict.fromkeys(still))}?"
+        return {
+            "drinks": drinks,
+            "elapsed_hours": elapsed_found,
+            "missing_fields": ["elapsed_hours"] if still else [],
+            "assistant_reply": reply,
         }
 
     if not added_any and not drinks:
@@ -484,8 +552,10 @@ def _finalize_chat_result(
     current_message: str = "",
     existing: list[dict] | None = None,
     user_texts: list[str] | None = None,
+    remembered: dict[str, float] | None = None,
 ) -> dict:
     """Ги проверува податоците што му требаат на калкулаторот и прашува за тоа што фали."""
+    remembered = remembered or {}
     llm_missing = [m for m in parsed.get("missing_fields") or [] if m in MISSING_QUESTIONS]
     # За количина, волумен и % одлучува серверот (со базата); од моделот се земаат само вид и време.
     missing: list[str] = [m for m in llm_missing if m in ("drink_type", "elapsed_hours")]
@@ -523,7 +593,10 @@ def _finalize_chat_result(
         if _has_many_sizes(entry):
             # Пијалок со повеќе пакувања: големината мора да ја каже корисникот, не да се погодува
             default_vol = None
-            if (entry.name, vol) not in confirmed and not _size_given_for(entry, vol, user_texts):
+            memory = remembered.get(entry.name)
+            if memory and (vol is None or not _size_given_for(entry, vol, user_texts)):
+                vol = memory  # веќе потврдена во претходен одговор
+            elif (entry.name, vol) not in confirmed and not _size_given_for(entry, vol, user_texts):
                 vol = None
         if vol is None and default_vol is not None:
             vol, drink["is_estimated"] = default_vol, True
@@ -736,7 +809,8 @@ async def parse_drinks_chat(
                     to_macedonian_cyrillic(h["text"]).lower() for h in recent if h.get("role") == "user"
                 ] + [message_cyr.lower()]
                 return _finalize_chat_result(
-                    parsed, default_elapsed_hours, " ".join(user_texts), message_cyr, existing, user_texts
+                    parsed, default_elapsed_hours, " ".join(user_texts), message_cyr, existing, user_texts,
+                    _remembered_sizes(recent, existing),
                 )
     except Exception:
         pass

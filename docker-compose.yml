@@ -19,7 +19,7 @@ services:
     environment:
       LLM_BASE_URL: https://litellm.vezilka.ai/v1
       LLM_MODEL: qwen4-5
-      LLM_TIMEOUT: "180"
+      LLM_TIMEOUT: "30"
       LLM_THINKING: "false"
       # Клучот се внесува во RepoRun (Environment values), никогаш во Git
       LLM_API_KEY: ${LLM_API_KEY:-}

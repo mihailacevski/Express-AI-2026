@@ -1,0 +1,608 @@
+[
+  {
+    "id": "wizi",
+    "name": "Wizi (Визи)",
+    "cities": [
+      "Скопје",
+      "Охрид",
+      "Велес"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.binom.cammeo",
+      "app_store": "https://apps.apple.com/us/app/wizi/id1078895979"
+    }
+  },
+  {
+    "id": "beeride",
+    "name": "BeeRide (Би Рајд)",
+    "cities": [
+      "Скопје"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.beeride.app",
+      "app_store": "https://apps.apple.com/hr/app/beeride-on-time/id1672004846"
+    }
+  },
+  {
+    "id": "nase_taksi_sk",
+    "name": "Наше Такси",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15152"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.androcab.customer.naseskopje",
+      "app_store": "https://apps.apple.com/mk/app/nase-taxi-skopje/id6476523673"
+    }
+  },
+  {
+    "id": "taksi_global",
+    "name": "Такси Глобал",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15180"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.netinformatika.globaltaxiskopje",
+      "app_store": "https://apps.apple.com/rs/app/global-taxi-skopje/id6476969772"
+    }
+  },
+  {
+    "id": "taksi_vardar",
+    "name": "Такси Вардар",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15195"
+    ]
+  },
+  {
+    "id": "plava_laguna",
+    "name": "Плава Лагуна",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15192"
+    ]
+  },
+  {
+    "id": "riva",
+    "name": "Рива",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15161"
+    ]
+  },
+  {
+    "id": "palas",
+    "name": "Палас",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15166"
+    ]
+  },
+  {
+    "id": "de_luks_sk",
+    "name": "Де Лукс",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15187"
+    ]
+  },
+  {
+    "id": "vodno",
+    "name": "Водно",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15191"
+    ]
+  },
+  {
+    "id": "ekspres_taksi",
+    "name": "Експрес Такси",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15196"
+    ]
+  },
+  {
+    "id": "siti_taksi",
+    "name": "Сити Такси",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15181"
+    ]
+  },
+  {
+    "id": "as_vardar",
+    "name": "АС-Вардар",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15165"
+    ]
+  },
+  {
+    "id": "panorama_prolet",
+    "name": "Панорама-Пролет",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15199",
+      "15160"
+    ]
+  },
+  {
+    "id": "rojal",
+    "name": "Ројал",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15170"
+    ]
+  },
+  {
+    "id": "lotus",
+    "name": "Лотус",
+    "cities": [
+      "Скопје"
+    ],
+    "phones": [
+      "15157"
+    ]
+  },
+  {
+    "id": "taksi_aktuel",
+    "name": "Такси Актуел",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13222"
+    ]
+  },
+  {
+    "id": "taksi_mobi_dik",
+    "name": "Такси Моби Дик",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13006",
+      "046283666"
+    ]
+  },
+  {
+    "id": "taksi_bel_mercedes",
+    "name": "Такси Бел Мерцедес",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13800",
+      "046263807"
+    ]
+  },
+  {
+    "id": "taksi_deluks_oh",
+    "name": "Такси Делукс",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13088",
+      "078251588"
+    ]
+  },
+  {
+    "id": "taksi_mercedes",
+    "name": "Такси Мерцедес",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13666",
+      "046269192"
+    ]
+  },
+  {
+    "id": "taksi_suzuki",
+    "name": "Такси Сузуки",
+    "cities": [
+      "Охрид"
+    ],
+    "phones": [
+      "13999",
+      "13111",
+      "046271290"
+    ]
+  },
+  {
+    "id": "taksi_dabar",
+    "name": "Такси Дабар",
+    "cities": [
+      "Велес"
+    ],
+    "phones": [
+      "13005",
+      "071222804"
+    ]
+  },
+  {
+    "id": "taksi_perka",
+    "name": "Такси Перка",
+    "cities": [
+      "Велес"
+    ],
+    "phones": [
+      "13594",
+      "043222194"
+    ]
+  },
+  {
+    "id": "taksi_lider",
+    "name": "Такси Лидер",
+    "cities": [
+      "Велес"
+    ],
+    "phones": [
+      "13123"
+    ]
+  },
+  {
+    "id": "martin_travel",
+    "name": "Мартин Травел",
+    "cities": [
+      "Велес"
+    ],
+    "phones": [
+      "043222194"
+    ]
+  },
+  {
+    "id": "taksi_prilep",
+    "name": "Такси Прилеп",
+    "cities": [
+      "Прилеп"
+    ],
+    "phones": [
+      "13131",
+      "078417289"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.navigator.taxiprilep"
+    }
+  },
+  {
+    "id": "taksi_nova",
+    "name": "Такси Нова",
+    "cities": [
+      "Прилеп"
+    ],
+    "phones": [
+      "13311"
+    ]
+  },
+  {
+    "id": "taksi_milenium",
+    "name": "Такси Милениум",
+    "cities": [
+      "Прилеп"
+    ],
+    "phones": [
+      "13373"
+    ]
+  },
+  {
+    "id": "taksi_pet",
+    "name": "Такси Пет",
+    "cities": [
+      "Прилеп"
+    ],
+    "phones": [
+      "13777",
+      "13888"
+    ]
+  },
+  {
+    "id": "almajodi",
+    "name": "Алмајоди",
+    "cities": [
+      "Прилеп"
+    ],
+    "phones": [
+      "078306177"
+    ]
+  },
+  {
+    "id": "taksi_gonzales",
+    "name": "Такси Гонзалес",
+    "cities": [
+      "Битола"
+    ],
+    "phones": [
+      "13377"
+    ]
+  },
+  {
+    "id": "taksi_cager",
+    "name": "Такси Цагер",
+    "cities": [
+      "Битола"
+    ],
+    "phones": [
+      "13686"
+    ]
+  },
+  {
+    "id": "taksi_favorit",
+    "name": "Такси Фаворит",
+    "cities": [
+      "Битола"
+    ],
+    "phones": [
+      "13191"
+    ]
+  },
+  {
+    "id": "taksi_5",
+    "name": "Такси 5",
+    "cities": [
+      "Битола"
+    ],
+    "phones": [
+      "13535"
+    ]
+  },
+  {
+    "id": "taksi_tea",
+    "name": "Такси Теа",
+    "cities": [
+      "Битола"
+    ],
+    "phones": [
+      "13354"
+    ]
+  },
+  {
+    "id": "brane_taksi_metro",
+    "name": "Бране Такси Метро",
+    "cities": [
+      "Тетово"
+    ],
+    "phones": [
+      "13577",
+      "13511"
+    ]
+  },
+  {
+    "id": "taksi_stil",
+    "name": "Такси Стил",
+    "cities": [
+      "Тетово"
+    ],
+    "phones": [
+      "13007",
+      "077644682"
+    ]
+  },
+  {
+    "id": "beni_msm",
+    "name": "Бени МСМ",
+    "cities": [
+      "Тетово"
+    ],
+    "phones": [
+      "13075",
+      "044330014"
+    ]
+  },
+  {
+    "id": "taksi_aktiva",
+    "name": "Такси Актива",
+    "cities": [
+      "Тетово"
+    ],
+    "phones": [
+      "13660"
+    ]
+  },
+  {
+    "id": "zoki_komerc",
+    "name": "Зоки Комерц",
+    "cities": [
+      "Тетово"
+    ],
+    "phones": [
+      "13550"
+    ]
+  },
+  {
+    "id": "taksi_spid",
+    "name": "Такси Спид",
+    "cities": [
+      "Куманово"
+    ],
+    "phones": [
+      "13596"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.navigator.speedtaxi"
+    }
+  },
+  {
+    "id": "alo_taksi",
+    "name": "Ало-Такси",
+    "cities": [
+      "Куманово"
+    ],
+    "phones": [
+      "13011",
+      "078754777"
+    ]
+  },
+  {
+    "id": "de_luks_ku",
+    "name": "Де Лукс Куманово",
+    "cities": [
+      "Куманово"
+    ],
+    "phones": [
+      "13582"
+    ]
+  },
+  {
+    "id": "taksi_dzoker",
+    "name": "Такси Џокер",
+    "cities": [
+      "Куманово"
+    ],
+    "phones": [
+      "13011",
+      "031422132"
+    ]
+  },
+  {
+    "id": "taksi_dav",
+    "name": "Такси Дав (DAV-02)",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "13600",
+      "15060",
+      "034330897"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.navigator.davstrumica"
+    }
+  },
+  {
+    "id": "radio_taksi_sr",
+    "name": "Радио Такси Струмица",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "1587",
+      "078271587"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.binom.taxi1587"
+    }
+  },
+  {
+    "id": "taksi_espero",
+    "name": "Такси Есперо",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "13151",
+      "034336603"
+    ]
+  },
+  {
+    "id": "taksi_ekstra",
+    "name": "Такси Екстра",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "13098",
+      "034328321"
+    ]
+  },
+  {
+    "id": "bambi_drims_2",
+    "name": "Бамби Дримс 2",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "13991"
+    ]
+  },
+  {
+    "id": "taksi_kika",
+    "name": "Такси Кика",
+    "cities": [
+      "Струмица"
+    ],
+    "phones": [
+      "13188",
+      "034342188"
+    ]
+  },
+  {
+    "id": "taksi_de_luks_stip",
+    "name": "Такси Де Лукс Штип",
+    "cities": [
+      "Штип"
+    ],
+    "phones": [
+      "13560"
+    ],
+    "apps": {
+      "google_play": "https://play.google.com/store/apps/details?id=com.navigator.gataks"
+    }
+  },
+  {
+    "id": "nase_taksi_stip",
+    "name": "Наше Такси Штип",
+    "cities": [
+      "Штип"
+    ],
+    "phones": [
+      "13900"
+    ]
+  },
+  {
+    "id": "novo_taksi_stip",
+    "name": "Ново Такси Штип",
+    "cities": [
+      "Штип"
+    ],
+    "phones": [
+      "13399"
+    ]
+  },
+  {
+    "id": "taksi_roki",
+    "name": "Такси Роки",
+    "cities": [
+      "Штип"
+    ],
+    "phones": [
+      "13383"
+    ]
+  },
+  {
+    "id": "vip_taksi_stip",
+    "name": "Вип Такси Штип",
+    "cities": [
+      "Штип"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "appId": "com.safedrive.app",
+  "appName": "Safe Drive",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}

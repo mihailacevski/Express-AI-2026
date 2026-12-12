@@ -1,0 +1,38 @@
+{
+  "name": "expressai-2026",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "backend": "python -m uvicorn main:app --reload --reload-dir backend --app-dir backend --host 127.0.0.1 --port 8000",
+    "backend:lan": "python -m uvicorn main:app --reload --reload-dir backend --app-dir backend --host 0.0.0.0 --port 8000"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "^8.1.1",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.2.0",
+    "jeep-sqlite": "2.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "1.11.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.13",
+    "@capacitor/cli": "^9.2.0",
+    "@rolldown/plugin-babel": "^0.3.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.94.0",
+    "vite": "^8.4.0"
+  }
+}

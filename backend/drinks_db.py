@@ -75,6 +75,65 @@ def _category_for(sizes: list[int], abv: float) -> tuple[str, float | None]:
     return "liquor", 50.0  # чашка ракија / жесток пијалок
 
 
+# Странските брендови луѓето ги пишуваат со оригиналниот (англиски) правопис:
+# „jack daniels“ со македонската латиница станува „јацк даниелс“, а не „Џек Даниелс“.
+LATIN_ALIASES: dict[str, list[str]] = {
+    "Јегермајстер": ["jagermeister", "jägermeister", "jeger"],
+    "Џек Даниелс": ["jack daniels", "jack daniel's", "jack"],
+    "Џејмсон": ["jameson"],
+    "Џим Бим": ["jim beam"],
+    "Џони Вокер": ["johnnie walker", "johnny walker"],
+    "Апсолут": ["absolut"],
+    "Бакарди": ["bacardi"],
+    "Балантајнс": ["ballantines", "ballantine's"],
+    "Бекс": ["becks", "beck's"],
+    "Белведер": ["belvedere"],
+    "Бејлис": ["baileys", "bailey's"],
+    "Бифитер": ["beefeater"],
+    "Бомбај Сафир": ["bombay sapphire", "bombay"],
+    "Будвајзер": ["budweiser"],
+    "Бушмилс": ["bushmills"],
+    "Вилијам Лосонс": ["william lawsons", "lawsons"],
+    "Гинис": ["guinness"],
+    "Гленфидик": ["glenfiddich"],
+    "Гордонс": ["gordons", "gordon's"],
+    "Грантс": ["grants", "grant's"],
+    "Дисароно": ["disaronno", "amaretto disaronno"],
+    "Ердингер": ["erdinger"],
+    "Калуа": ["kahlua"],
+    "Кампари": ["campari"],
+    "Капетан Морган": ["captain morgan"],
+    "Карлсберг": ["carlsberg"],
+    "Корона": ["corona"],
+    "Куантро": ["cointreau"],
+    "Курвоазје": ["courvoisier"],
+    "Мартини Асти": ["martini asti"],
+    "Мартини Бјанко": ["martini bianco"],
+    "Метакса": ["metaxa"],
+    "Мејкерс Марк": ["makers mark", "maker's mark"],
+    "Олмека": ["olmeca"],
+    "Пилснер Урквел": ["pilsner urquell"],
+    "Реми Мартен": ["remy martin"],
+    "Русек Стандард": ["russian standard"],
+    "Самбука Молинари": ["sambuca molinari", "sambuca"],
+    "Сиви Гус": ["grey goose", "gray goose"],
+    "Смирноф": ["smirnoff"],
+    "Стела Артоа": ["stella artois", "stella"],
+    "Танкереј": ["tanqueray"],
+    "Узо 12": ["ouzo 12", "ouzo"],
+    "Фејмос Граус": ["famous grouse"],
+    "Финландија": ["finlandia"],
+    "Хавана Клуб": ["havana club"],
+    "Хајнекен": ["heineken"],
+    "Хендрикс": ["hendricks", "hendrick's"],
+    "Хенеси": ["hennessy"],
+    "Хосе Куерво": ["jose cuervo"],
+    "Чивас Ригал": ["chivas regal", "chivas"],
+    "Чинзано": ["cinzano"],
+    "Лимончело": ["limoncello"],
+}
+
+
 class DrinkCatalog:
     def __init__(self, path: Path = DB_PATH):
         self.entries: list[CatalogEntry] = []
@@ -109,6 +168,18 @@ class DrinkCatalog:
     def _add(self, entry: CatalogEntry) -> None:
         self.entries.append(entry)
         self._by_norm[_norm(entry.name)] = entry
+        for alias in LATIN_ALIASES.get(entry.name, []):
+            self._by_norm.setdefault(_norm(alias), entry)
+            self._by_norm.setdefault(_to_cyrillic(_norm(alias)), entry)
+
+    @staticmethod
+    def _name_forms(entry: CatalogEntry) -> list[list[str]]:
+        """Името од базата и англиските варијанти (во латиница и пресликани во кирилица)."""
+        forms = [_norm(entry.name).split()]
+        for alias in LATIN_ALIASES.get(entry.name, []):
+            forms.append(_norm(alias).split())
+            forms.append(_to_cyrillic(_norm(alias)).split())
+        return forms
 
     def lookup(self, name: str | None) -> CatalogEntry | None:
         """Точно име (или блиску до него) од каталогот."""
@@ -127,8 +198,10 @@ class DrinkCatalog:
         words = words + [_to_cyrillic(w) for w in words]
         hits: list[CatalogEntry] = []
         for entry in self.entries:
-            tokens = _norm(entry.name).split()
-            if all(any(_stem_match(t, w) for w in words) for t in tokens):
+            if any(
+                all(any(_stem_match(t, w) for w in words) for t in tokens)
+                for tokens in self._name_forms(entry)
+            ):
                 hits.append(entry)
         # „Мартини Асти“ да победи над „Мартини“ ако се спомнати и двата
         hits.sort(key=lambda e: -len(e.name))

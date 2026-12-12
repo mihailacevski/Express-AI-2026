@@ -417,13 +417,30 @@ def _said_since_mention(name: str, user_texts: list[str], cue: re.Pattern) -> bo
     """
     if not user_texts:
         return False
-    start = len(user_texts) - 1
+    start = _last_mention(name, user_texts)
+    if start is None:
+        start = len(user_texts) - 1
+    return any(cue.search(t or "") for t in user_texts[start:])
+
+
+def _last_mention(name: str, user_texts: list[str]) -> int | None:
+    """Индекс на последната порака од корисникот каде што го спомнал пијалокот (или None)."""
     for i in range(len(user_texts) - 1, -1, -1):
         text = user_texts[i] or ""
         if _mentions(text, name) or any(e.name == name for e in catalog.find_in_text(text)):
-            start = i
-            break
-    return any(cue.search(t or "") for t in user_texts[start:])
+            return i
+    return None
+
+
+def _size_given_for(entry: CatalogEntry, vol: float | None, user_texts: list[str]) -> bool:
+    """
+    Дали корисникот ја кажал големината. Ако пијалокот не е препознат по име во пораките
+    (на пр. чудно напишан), се прифаќа големина кажана во разговорот, но само ако е
+    вистинска големина на тој пијалок од базата, за да не се „позајми“ од друг пијалок.
+    """
+    if _last_mention(entry.name, user_texts) is not None:
+        return _said_since_mention(entry.name, user_texts, _SIZE_CUE)
+    return vol in entry.sizes_ml and any(_SIZE_CUE.search(t or "") for t in user_texts)
 
 
 def _time_given_for(name: str, user_texts: list[str]) -> bool:
@@ -506,7 +523,7 @@ def _finalize_chat_result(
         if _has_many_sizes(entry):
             # Пијалок со повеќе пакувања: големината мора да ја каже корисникот, не да се погодува
             default_vol = None
-            if (entry.name, vol) not in confirmed and not _said_since_mention(entry.name, user_texts, _SIZE_CUE):
+            if (entry.name, vol) not in confirmed and not _size_given_for(entry, vol, user_texts):
                 vol = None
         if vol is None and default_vol is not None:
             vol, drink["is_estimated"] = default_vol, True

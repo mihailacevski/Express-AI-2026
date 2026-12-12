@@ -1,20 +1,19 @@
 # RepoRun: секој сервис има cpus и mem_limit; без ports и env_file (правила на платформата).
 # Тимски лимит: 2 CPU, 2 GB RAM.
-# ВАЖНО: RepoRun не гради одново ако сликата постои. При секоја промена на кодот
-# зголеми ја верзијата во image (на пр. v2 -> v3), инаку останува старата верзија.
 services:
   web:
-    image: team26-safedrive-web:v2
+    image: team26-safedrive-web:v3
     build:
       context: .
       dockerfile: Dockerfile
     cpus: 0.5
     mem_limit: 256m
     depends_on:
-      - api
+      - team26-safedrive-api
 
-  api:
-    image: team26-safedrive-api:v2
+  # Уникатно име: на заедничката мрежа на RepoRun "api" е и сервис на друг тим
+  team26-safedrive-api:
+    image: team26-safedrive-api:v3
     build:
       context: ./backend
       dockerfile: Dockerfile
